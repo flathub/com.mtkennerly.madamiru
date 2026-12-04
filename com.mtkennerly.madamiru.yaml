@@ -3,10 +3,14 @@ runtime: org.freedesktop.Platform
 runtime-version: "26.08"
 sdk: org.freedesktop.Sdk
 sdk-extensions:
-  - org.freedesktop.Sdk.Extension.rust-stable
+  # Temporarily bundling Rust 1.100.0 in the madamiru module instead of using
+  # org.freedesktop.Sdk.Extension.rust-stable, which is currently stuck on
+  # rustc 1.98.0 on the 26.08 branch while av1oxide 0.5.1 requires 1.100.0.
+  # - org.freedesktop.Sdk.Extension.rust-stable
   - org.freedesktop.Sdk.Extension.llvm22
 build-options:
-  append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/llvm22/bin
+  # append-path: /usr/lib/sdk/rust-stable/bin:/usr/lib/sdk/llvm22/bin
+  append-path: /usr/lib/sdk/llvm22/bin
   env:
     CARGO_HOME: /run/build/madamiru/cargo
 finish-args:
@@ -28,9 +32,11 @@ modules:
   - name: madamiru
     buildsystem: simple
     build-options:
+      prepend-path: /run/build/madamiru/rust/bin
       env:
         APPNAME: madamiru
     build-commands:
+      - cd rust-dist && ./install.sh --prefix=/run/build/madamiru/rust --without=rust-docs --disable-ldconfig
       - cargo --offline fetch --verbose
       - cargo build --offline --release
       - install -D target/release/madamiru /app/bin/madamiru
@@ -42,5 +48,17 @@ modules:
     sources:
       - type: git
         url: https://github.com/mtkennerly/madamiru
-        tag: v0.6.0
+        tag: v0.7.0
+      - type: archive
+        only-arches:
+          - x86_64
+        dest: rust-dist
+        url: https://static.rust-lang.org/dist/2026-11-12/rust-1.100.0-x86_64-unknown-linux-gnu.tar.xz
+        sha256: 98ee6bec240e1cfe944f17e7092412dc5ef6e008484bb668c6936d35a7d15acd
+      - type: archive
+        only-arches:
+          - aarch64
+        dest: rust-dist
+        url: https://static.rust-lang.org/dist/2026-11-12/rust-1.100.0-aarch64-unknown-linux-gnu.tar.xz
+        sha256: a21f6a21818df07c1e2e7addb570af5444b3fa9dd61e3a207f4fb1c5a5e665c9
       - generated-sources.json
