@@ -48,7 +48,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/mtkennerly/madamiru
-        tag: v0.7.0
+        tag: v0.8.0
+        commit: 69719b2acae42c399c2aa2b1177e60d74fa6189c
       - type: archive
         only-arches:
           - x86_64
